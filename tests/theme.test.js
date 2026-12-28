@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { THEMES, DEFAULT_THEME, validTheme, PENS, validPen } from '../js/theme.js';
+import { THEMES, DEFAULT_THEME, validTheme, PENS, validPen, COUNTERS, validCounter, BEANS, validBean } from '../js/theme.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -29,4 +29,25 @@ test('pens are blue by default, styled and offered in the menu', () => {
     assert.equal(validPen(pen), pen);
     assert.ok(read('css/styles.css').includes(`[data-lapicera="${pen}"]`), pen);
   }
+});
+
+const offeredIn = (html, name) =>
+  [...html.matchAll(new RegExp(`name="${name}" value="(\\w+)"`, 'g'))].map((m) => m[1]);
+
+test('beans are the default counter, and matches stay available', () => {
+  assert.deepEqual(COUNTERS, ['porotos', 'fosforos']);
+  for (const raw of [null, '', 'fichas']) assert.equal(validCounter(raw), 'porotos');
+  assert.equal(validCounter('fosforos'), 'fosforos');
+  assert.deepEqual(offeredIn(read('index.html'), 'tantos'), COUNTERS);
+});
+
+test('beans default to white for us and black for them, and every kind is drawn and offered', () => {
+  assert.equal(validBean(0)(null), 'blanco');
+  assert.equal(validBean(1)('verde'), 'negro');
+  const html = read('index.html');
+  for (const side of [0, 1]) {
+    assert.deepEqual(offeredIn(html, `porotos-${side}`), BEANS);
+    for (const bean of BEANS) assert.equal(validBean(side)(bean), bean);
+  }
+  for (const bean of BEANS) assert.ok(html.includes(`id="poroto-${bean}"`), bean);
 });

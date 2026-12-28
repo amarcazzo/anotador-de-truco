@@ -14,6 +14,9 @@ export function enableDrag(board, { ghost, onTap, onPileTap, onDrop }) {
   const moveGhost = ({ clientX, clientY }) => {
     gesture.ghost.style.translate = `${clientX}px ${clientY}px`;
     const over = sideAt(clientX, clientY);
+    if (over === gesture.over) return;
+    gesture.over = over;
+    gesture.ghost.innerHTML = ghost(gesture.from, over);
     board.querySelectorAll('.lado').forEach((el, side) => el.classList.toggle('destino', side === over));
   };
 
@@ -23,7 +26,6 @@ export function enableDrag(board, { ghost, onTap, onPileTap, onDrop }) {
     if (from === null) return;
     gesture.ghost = document.createElement('div');
     gesture.ghost.className = 'fantasma';
-    gesture.ghost.innerHTML = ghost(from);
     document.body.append(gesture.ghost);
     if (from !== 'pila') {
       board.classList.add('quitando');

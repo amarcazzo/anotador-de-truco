@@ -94,11 +94,14 @@ body {
 [data-mesa="papel"] .raya::before, [data-mesa="papel"] .raya::after { background: var(--tinta); box-shadow: none; }
 [data-mesa="papel"] .lado.destino { background: rgb(255 205 60 / .28); }
 [data-mesa="papel"] #mesa :focus-visible { outline-color: #d85f00; }
-:root:not([data-mesa="papel"]) .lapiceras { display: none; }
+:root:not([data-mesa="papel"]) .lapiceras,
+:root[data-mesa="papel"] :is(.tantos, .porotos),
+:root[data-tantos="fosforos"] .porotos { display: none; }
 .trazo { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; opacity: .9; }
 .sumo .trazo.ultimo { animation: trazar .25s ease-out; }
 @keyframes trazar { from { stroke-dashoffset: 1; } }
 .fantasma .pluma { width: 150px; height: 150px; margin: -145px 0 0 -5px; rotate: none; }
+.fantasma .poroto { width: 68px; height: 53px; margin: -52px 0 0 -34px; rotate: none; }
 .fantasma .tachado { width: 74px; height: 74px; margin: -66px 0 0 -37px; rotate: none; }
 
 /* Matches: --g is the side of one group of five, sized so a full game always fits */
@@ -181,7 +184,7 @@ dialog input:not([type="radio"]) {
   width: 100%; padding: 11px; border: 1px solid var(--oro); border-radius: 8px;
   background: var(--crema); color: #2b0f02; font: inherit; user-select: text; -webkit-user-select: text;
 }
-fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; padding: 0; }
+fieldset { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 0; padding: 0; }
 legend { padding: 0 0 6px; }
 .opcion { position: relative; }
 .opcion input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -189,7 +192,7 @@ legend { padding: 0 0 6px; }
 .opcion input:checked + span { background: var(--naranja); color: #2b0f02; }
 .opcion input:focus-visible + span { outline: 3px solid var(--crema); outline-offset: 2px; }
 
-fieldset.mesas { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+fieldset.mesas { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .muestra { position: relative; justify-items: center; font-size: .75rem; }
 .muestra input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .circulo {
@@ -201,8 +204,20 @@ fieldset.mesas { grid-template-columns: repeat(5, 1fr); gap: 4px; }
   background: linear-gradient(rgb(70 120 180 / .4) 1px, transparent 1px) 0 0 / 8px 8px,
               linear-gradient(90deg, rgb(70 120 180 / .4) 1px, transparent 1px) 0 0 / 8px 8px, #faf6ea;
 }
+.par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.par label { font-size: .85rem; }
+dialog .par input { font-size: 1rem; }
+fieldset.porotos { grid-template-columns: minmax(0, 1fr); }
+.fila { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 44px); gap: 4px; align-items: center; font-size: .9rem; }
+.fila .circulo { background: radial-gradient(#3f8f63, #17553a); }
 .muestra input:checked + .circulo { outline: 3px solid #ff9a35; outline-offset: 2px; }
 .muestra input:focus-visible + .circulo { outline: 3px solid var(--crema); outline-offset: 2px; }
+
+@media (max-width: 359px) {
+  dialog { padding: 18px 16px; }
+  .fila { grid-template-columns: minmax(0, 1fr) repeat(4, 40px); font-size: .8rem; }
+  .par label { font-size: .8rem; }
+}
 
 /* Phone on its side: groups run across instead of down */
 @media (orientation: landscape) {
@@ -213,9 +228,9 @@ fieldset.mesas { grid-template-columns: repeat(5, 1fr); gap: 4px; }
   [data-mesa="papel"] :is(.nombre, .puntaje) { padding: 2px 4px; }
   .meta { padding: 6px 0; }
   .lado { gap: 8px; }
-  .cuenta > * { --g: min((100cqw - 20px) / 3, (100cqh - 28px) / 2); }
-  [data-meta="15"] .cuenta > * { --g: min((100cqw - 20px) / 3, 100cqh); }
-  .tanda { grid-auto-flow: column; grid-auto-columns: var(--g); grid-template: var(--g) / none; height: var(--g); width: calc(var(--g) * 3 + 16px); }
+  .cuenta > * { --g: min((100cqw - 44px) / 3, (100cqh - 28px) / 2); }
+  [data-meta="15"] .cuenta > * { --g: min((100cqw - 44px) / 3, 100cqh); }
+  .tanda { grid-auto-flow: column; grid-auto-columns: var(--g); grid-template: var(--g) / none; height: var(--g); width: calc(var(--g) * 3 + 40px); column-gap: 20px; }
   .pila { height: 72px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

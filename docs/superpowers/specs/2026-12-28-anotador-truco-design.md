@@ -34,3 +34,9 @@ Plain HTML/CSS/JS modules, no framework or build step. Pointer Events for draggi
 - A fifth table, "Papel": squared notebook paper on a wooden desk. Points are handwritten strokes in the same groups of five, and names and scores are handwritten.
 - The pile becomes a pen: drag it to a side, or tap the side, to draw a stroke. Dragging a stroke off erases it.
 - "Lapicera" in the menu, shown only with paper, picks Azul (default) or Negra. Stored apart from the game.
+
+## Beans (approved 2026-12-28)
+- "Tantos" in the menu picks Porotos (default) or Fósforos on any felt or wood table. Paper keeps its pen and hides it.
+- Groups of five sit like the five on a die: corners first, the middle bean completes the group. Loose heaps were rejected as harder to read.
+- Default beans: white for Nosotros, black for Ellos, on green felt. Each side can also use red or speckled beans.
+- The pile becomes a clay bowl. A dragged bean takes the color of the side it is over.

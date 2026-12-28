@@ -1,7 +1,7 @@
 import { createGame, addPoint, removePoint, movePoint, undo, rename, restore, winMessage } from './score.js';
 import { drawPile, ghost, render } from './board.js';
 import { enableDrag } from './drag.js';
-import { isPaper, pen, theme } from './theme.js';
+import { beans, counter, pen, piece, theme } from './theme.js';
 
 const KEY = 'anotador-de-truco';
 const WIN_GUARD_MS = 700;
@@ -13,8 +13,12 @@ const storage = {
   write(state) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* not saved */ } },
 };
 
-theme.load();
-pen.load();
+// Menu options that only change how the game looks, by the name of their inputs.
+const looks = {
+  mesa: theme, tantos: counter, 'porotos-0': beans[0], 'porotos-1': beans[1], lapicera: pen,
+};
+Object.values(looks).forEach((look) => look.load());
+
 let state = restore(storage.read());
 
 function update(next) {
@@ -50,15 +54,13 @@ $('#victoria').addEventListener('close', ({ target }) => {
 
 const menu = $('#menu');
 const nameInputs = [$('#nombre-0'), $('#nombre-1')];
-const themeInputs = [...document.querySelectorAll('input[name="mesa"]')];
-const penInputs = [...document.querySelectorAll('input[name="lapicera"]')];
+const lookInputs = [...document.querySelectorAll('.aspecto input')];
 const targetInputs = [...document.querySelectorAll('input[name="meta"]')];
 
 function fillMenu() {
   nameInputs.forEach((input, side) => { input.value = state.names[side]; });
   targetInputs.forEach((input) => { input.checked = Number(input.value) === state.target; });
-  themeInputs.forEach((input) => { input.checked = input.value === theme.get(); });
-  penInputs.forEach((input) => { input.checked = input.value === pen.get(); });
+  lookInputs.forEach((input) => { input.checked = input.value === looks[input.name].get(); });
 }
 
 function confirmRestart(question) {
@@ -86,16 +88,12 @@ targetInputs.forEach((input) => {
   });
 });
 
-themeInputs.forEach((input) => {
+lookInputs.forEach((input) => {
   input.addEventListener('change', () => {
-    theme.set(input.value);
+    looks[input.name].set(input.value);
     drawPile($('#pila svg'));
     render(state);
   });
-});
-
-penInputs.forEach((input) => {
-  input.addEventListener('change', () => pen.set(input.value));
 });
 
 $('#nueva').addEventListener('click', async () => {
@@ -105,6 +103,8 @@ $('#nueva').addEventListener('click', async () => {
 });
 
 /* Board */
+
+const PIECE_NAMES = { fosforos: 'un fósforo', porotos: 'un poroto', trazos: 'la lapicera' };
 
 let noticeTimer;
 function notice(text) {
@@ -118,9 +118,7 @@ function notice(text) {
 enableDrag($('#mesa'), {
   ghost,
   onTap: (side) => update(addPoint(state, side)),
-  onPileTap: () => notice(
-    `Arrastrá ${isPaper() ? 'la lapicera' : 'un fósforo'} a un lado, o tocá el lado para sumar.`,
-  ),
+  onPileTap: () => notice(`Arrastrá ${PIECE_NAMES[piece()]} a un lado, o tocá el lado para sumar.`),
   onDrop(from, to) {
     if (from === 'pila') {
       if (to !== null) update(addPoint(state, to));

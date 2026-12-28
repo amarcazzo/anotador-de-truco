@@ -1,5 +1,5 @@
 import { label, winner, MALAS } from './score.js';
-import { isPaper } from './theme.js';
+import { beans, piece } from './theme.js';
 
 // Where each match of a group of five sits, in a 100x100 box: a square, then the diagonal.
 const PLACES = [
@@ -20,45 +20,73 @@ const STROKES = [
 ];
 const TILTS = [-1.5, 1, 2, -2.5, 0.5, -1];
 
-const match = (place, cls = '') => `<use href="#fosforo" transform="${place}" class="${cls}"/>`;
-const stroke = (path, cls = '') => `<path d="${path}" pathLength="1" class="trazo ${cls}"/>`;
+// Beans sit like the five on a die: corners first, the middle one completes the group.
+const BEAN_PLACES = [[25, 25], [75, 25], [75, 75], [25, 75], [50, 50]];
+const TURNS = [-14, 17, -8, 11, 4, 20, -17, 6, -4, 13, -21, 9, 15, -11, 2];
 
-function group(count, isNewest, index) {
-  const paper = isPaper();
-  const pieces = (paper ? STROKES : PLACES).slice(0, count)
-    .map((place, i) => (paper ? stroke : match)(place, isNewest && i === count - 1 ? 'ultimo' : ''));
-  const tilt = paper ? ` transform="rotate(${TILTS[index % TILTS.length]} 50 50)"` : '';
+const use = (id, place, cls = '') => `<use href="#${id}" transform="${place}" class="${cls}"/>`;
+const stroke = (path, cls = '') => `<path d="${path}" pathLength="1" class="trazo ${cls}"/>`;
+const bean = (side, x, y, turn, scale, cls) =>
+  use(`poroto-${beans[side].get()}`, `translate(${x} ${y}) rotate(${turn}) scale(${scale})`, cls);
+
+// One counter: number i (0 to 4) of a group.
+const DRAW = {
+  fosforos: (i, cls) => use('fosforo', PLACES[i], cls),
+  trazos: (i, cls) => stroke(STROKES[i], cls),
+  porotos: (i, cls, index, side) =>
+    bean(side, ...BEAN_PLACES[i], TURNS[(i * 4 + index + side * 7) % TURNS.length], 1.36, cls),
+};
+
+function group(count, isNewest, index, side) {
+  const kind = piece();
+  const pieces = Array.from({ length: count }, (_, i) =>
+    DRAW[kind](i, isNewest && i === count - 1 ? 'ultimo' : '', index, side));
+  const tilt = kind === 'trazos' ? ` transform="rotate(${TILTS[index % TILTS.length]} 50 50)"` : '';
   return `<svg class="grupo" viewBox="0 0 100 100" aria-hidden="true"><g${tilt}>${pieces.join('')}</g></svg>`;
 }
 
-function block(points, isLast) {
+function block(points, isLast, side, first = 0) {
   let html = '';
-  for (let left = points; left > 0; left -= 5) html += group(Math.min(left, 5), isLast && left <= 5, (points - left) / 5);
+  for (let left = points; left > 0; left -= 5) html += group(Math.min(left, 5), isLast && left <= 5, first + (points - left) / 5, side);
   return `<div class="tanda">${html}</div>`;
 }
 
-export function tally(points, target) {
-  if (target !== 30) return block(points, true);
+export function tally(points, target, side) {
+  if (target !== 30) return block(points, true, side);
   const malas = Math.min(points, MALAS);
-  return `${block(malas, points <= MALAS)}<div class="raya"><span>Buenas</span></div>${block(points - malas, true)}`;
+  return `${block(malas, points <= MALAS, side)}<div class="raya"><span>Buenas</span></div>${block(points - malas, true, side, 3)}`;
 }
 
-// What follows the finger: the pen when writing, otherwise the match or stroke being moved.
-export function ghost(from) {
-  if (!isPaper()) return '<svg viewBox="-10 -46 20 92"><use href="#fosforo"/></svg>';
-  if (from === 'pila') return '<svg class="pluma" viewBox="0 0 120 120"><use href="#lapicera" transform="translate(4 116) rotate(42)"/></svg>';
-  return `<svg class="tachado" viewBox="0 0 100 100">${stroke(STROKES[4])}</svg>`;
+// What follows the finger. A bean takes the color of the side it is over.
+export function ghost(from, over) {
+  const fromPile = from === 'pila';
+  switch (piece()) {
+    case 'trazos':
+      return fromPile
+        ? '<svg class="pluma" viewBox="0 0 120 120"><use href="#lapicera" transform="translate(4 116) rotate(42)"/></svg>'
+        : `<svg class="tachado" viewBox="0 0 100 100">${stroke(STROKES[4])}</svg>`;
+    case 'porotos':
+      return `<svg class="poroto" viewBox="-18 -14 36 28">${bean(over ?? (fromPile ? 0 : from), 0, 0, -10, 1)}</svg>`;
+    default:
+      return '<svg viewBox="-10 -46 20 92"><use href="#fosforo"/></svg>';
+  }
 }
+
+const HEAP = [
+  [42, 27, 40], [60, 24, -10], [78, 27, 30], [51, 15, -25], [69, 15, 12],
+  [33, 37, 10], [51, 38, -30], [69, 37, 20], [87, 37, -15],
+];
+
+const PILE = {
+  trazos: () => '<use href="#lapicera" transform="translate(16 74) rotate(56) scale(.72)"/>',
+  porotos: () => HEAP.map(([x, y, turn], i) => bean(i % 2, x, y, turn, 0.86)).join('') + '<use href="#cuenco"/>',
+  fosforos: () => [-52, -40, -27, -14, 0, 13, 26, 39, 51]
+    .map((x, i) => use('fosforo', `translate(${60 + x * 0.82} ${56 + (i % 3) * 5}) rotate(${x * 0.2})`))
+    .join(''),
+};
 
 export function drawPile(svg) {
-  if (isPaper()) {
-    svg.innerHTML = '<use href="#lapicera" transform="translate(16 74) rotate(56) scale(.72)"/>';
-    return;
-  }
-  const fan = [-52, -40, -27, -14, 0, 13, 26, 39, 51];
-  svg.innerHTML = fan
-    .map((x, i) => match(`translate(${60 + x * 0.82} ${56 + (i % 3) * 5}) rotate(${x * 0.2})`))
-    .join('');
+  svg.innerHTML = PILE[piece()]();
 }
 
 let drawn = [0, 0];
@@ -71,7 +99,7 @@ export function render(state) {
     const score = label(points, state.target);
     el.querySelector('.nombre').textContent = state.names[side];
     el.querySelector('.puntaje').textContent = score;
-    el.querySelector('.cuenta').innerHTML = tally(points, state.target);
+    el.querySelector('.cuenta').innerHTML = tally(points, state.target, side);
     el.classList.toggle('sumo', points > drawn[side]);
     el.setAttribute('aria-label', `${state.names[side]}, ${score}. Sumar un punto`);
   });
