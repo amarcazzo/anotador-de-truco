@@ -57,7 +57,7 @@ body {
 }
 
 /* Felt: a wooden rail around the board, clear of the phone's notch and corners */
-:root:not([data-mesa="madera"]) body { background: linear-gradient(100deg, #5a2a14, #7d3f20 30%, #4a2110 65%, #6d3519); }
+:root:not([data-mesa="madera"]) body { background: linear-gradient(100deg, #5a2a14, #7d3f20 30%, #4a2110 65%, #6d3519) #4a2110; }
 :root:not([data-mesa="madera"]) #mesa {
   --baranda: 8px;
   position: absolute; height: auto;
@@ -98,8 +98,6 @@ body {
 :root[data-mesa="papel"] :is(.tantos, .porotos),
 :root[data-tantos="fosforos"] .porotos { display: none; }
 .trazo { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; opacity: .9; }
-.sumo .trazo.ultimo { animation: trazar .25s ease-out; }
-@keyframes trazar { from { stroke-dashoffset: 1; } }
 .fantasma .pluma { width: 150px; height: 150px; margin: -145px 0 0 -5px; rotate: none; }
 .fantasma .poroto { width: 68px; height: 53px; margin: -52px 0 0 -34px; rotate: none; }
 .fantasma .tachado { width: 74px; height: 74px; margin: -66px 0 0 -37px; rotate: none; }
@@ -116,9 +114,7 @@ body {
   height: calc(var(--g) * 3 + 16px);
 }
 .grupo { display: block; width: 100%; height: 100%; overflow: visible; }
-.sumo .ultimo { animation: caer .22s ease-out; }
 .levantado .ultimo { opacity: .15; }
-@keyframes caer { from { opacity: 0; translate: 0 -14px; } }
 
 .raya {
   display: flex; align-items: center; gap: 6px; width: 100%; height: 24px;
@@ -233,4 +229,4 @@ fieldset.porotos { grid-template-columns: minmax(0, 1fr); }
   .tanda { grid-auto-flow: column; grid-auto-columns: var(--g); grid-template: var(--g) / none; height: var(--g); width: calc(var(--g) * 3 + 40px); column-gap: 20px; }
   .pila { height: 72px; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -89,7 +89,26 @@ export function drawPile(svg) {
   svg.innerHTML = PILE[piece()]();
 }
 
-let drawn = [0, 0];
+// Drops the newest point into place, or draws it if it is a stroke. This sets SVG attributes
+// frame by frame because a CSS animation here makes iPhones draw the whole group out of place.
+const LANDING_MS = 220;
+
+function land(newest) {
+  if (!newest || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const isStroke = newest.classList.contains('trazo');
+  const place = newest.getAttribute('transform');
+  let start;
+  const step = (now) => {
+    start ??= now;
+    const left = Math.max(0, 1 - (now - start) / LANDING_MS) ** 2;
+    if (isStroke) newest.setAttribute('stroke-dashoffset', left);
+    else newest.setAttribute('transform', left ? `translate(0 ${-16 * left}) ${place}` : place);
+    if (left && newest.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+let drawn = null;
 
 export function render(state) {
   document.querySelector('.meta').textContent = state.target;
@@ -100,7 +119,7 @@ export function render(state) {
     el.querySelector('.nombre').textContent = state.names[side];
     el.querySelector('.puntaje').textContent = score;
     el.querySelector('.cuenta').innerHTML = tally(points, state.target, side);
-    el.classList.toggle('sumo', points > drawn[side]);
+    if (drawn && points > drawn[side]) land(el.querySelector('.ultimo'));
     el.setAttribute('aria-label', `${state.names[side]}, ${score}. Sumar un punto`);
   });
   drawn = state.points;

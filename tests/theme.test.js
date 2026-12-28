@@ -51,3 +51,7 @@ test('beans default to white for us and black for them, and every kind is drawn 
   }
   for (const bean of BEANS) assert.ok(html.includes(`id="poroto-${bean}"`), bean);
 });
+
+test('no CSS animations: on iPhone, animating a drawn point misplaces its whole group', () => {
+  assert.doesNotMatch(read('css/styles.css'), /@keyframes|animation(-name)?:(?! none)/);
+});
