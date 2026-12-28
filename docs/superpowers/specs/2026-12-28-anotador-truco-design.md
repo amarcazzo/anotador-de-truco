@@ -23,3 +23,14 @@
 
 ## How (builder's calls)
 Plain HTML/CSS/JS modules, no framework or build step. Pointer Events for dragging (HTML drag and drop is unreliable on touch). Original SVG/CSS art. Scoring logic is a pure module tested with `node --test`. Relative URLs so it can be hosted in a subfolder. Hosting on GitHub Pages or Netlify is set up later.
+
+## Table themes (approved 2026-12-28)
+- The menu's "Mesa" option offers Verde (default), Azul, Bordó and Madera. Tapping one applies it at once.
+- Approaches: let players choose (picked) or replace the wood with green felt for everyone.
+- Felt tables get a thin wooden rail. Matches, ribbon, plates and layout do not change.
+- The choice is stored apart from the game, so a new game, undo or damaged score never affects it.
+
+## Paper and pen (requested 2026-12-28)
+- A fifth table, "Papel": squared notebook paper on a wooden desk. Points are handwritten strokes in the same groups of five, and names and scores are handwritten.
+- The pile becomes a pen: drag it to a side, or tap the side, to draw a stroke. Dragging a stroke off erases it.
+- "Lapicera" in the menu, shown only with paper, picks Azul (default) or Negra. Stored apart from the game.

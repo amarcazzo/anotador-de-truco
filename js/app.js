@@ -1,6 +1,7 @@
 import { createGame, addPoint, removePoint, movePoint, undo, rename, restore, winMessage } from './score.js';
-import { drawPile, render } from './board.js';
+import { drawPile, ghost, render } from './board.js';
 import { enableDrag } from './drag.js';
+import { isPaper, pen, theme } from './theme.js';
 
 const KEY = 'anotador-de-truco';
 const WIN_GUARD_MS = 700;
@@ -12,6 +13,8 @@ const storage = {
   write(state) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* not saved */ } },
 };
 
+theme.load();
+pen.load();
 let state = restore(storage.read());
 
 function update(next) {
@@ -47,11 +50,15 @@ $('#victoria').addEventListener('close', ({ target }) => {
 
 const menu = $('#menu');
 const nameInputs = [$('#nombre-0'), $('#nombre-1')];
+const themeInputs = [...document.querySelectorAll('input[name="mesa"]')];
+const penInputs = [...document.querySelectorAll('input[name="lapicera"]')];
 const targetInputs = [...document.querySelectorAll('input[name="meta"]')];
 
 function fillMenu() {
   nameInputs.forEach((input, side) => { input.value = state.names[side]; });
   targetInputs.forEach((input) => { input.checked = Number(input.value) === state.target; });
+  themeInputs.forEach((input) => { input.checked = input.value === theme.get(); });
+  penInputs.forEach((input) => { input.checked = input.value === pen.get(); });
 }
 
 function confirmRestart(question) {
@@ -79,6 +86,18 @@ targetInputs.forEach((input) => {
   });
 });
 
+themeInputs.forEach((input) => {
+  input.addEventListener('change', () => {
+    theme.set(input.value);
+    drawPile($('#pila svg'));
+    render(state);
+  });
+});
+
+penInputs.forEach((input) => {
+  input.addEventListener('change', () => pen.set(input.value));
+});
+
 $('#nueva').addEventListener('click', async () => {
   if (!await confirmRestart('¿Empezar una partida nueva?')) return;
   update(createGame(state));
@@ -97,8 +116,11 @@ function notice(text) {
 }
 
 enableDrag($('#mesa'), {
+  ghost,
   onTap: (side) => update(addPoint(state, side)),
-  onPileTap: () => notice('Arrastrá un fósforo a un lado, o tocá el lado para sumar.'),
+  onPileTap: () => notice(
+    `Arrastrá ${isPaper() ? 'la lapicera' : 'un fósforo'} a un lado, o tocá el lado para sumar.`,
+  ),
   onDrop(from, to) {
     if (from === 'pila') {
       if (to !== null) update(addPoint(state, to));

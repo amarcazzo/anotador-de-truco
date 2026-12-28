@@ -5,6 +5,15 @@
   --oscuro: #2a120a;
   --letra: Rockwell, Superclarendon, "Rockwell Nova", "Roboto Slab", "American Typewriter", "Noto Serif", Georgia, serif;
 }
+/* Tables: also set on each swatch in the menu, so it shows its own colors */
+[data-mesa="verde"] { --pano: #1b7047; --pano-borde: #0b3a24; --ventana: #0f3a26; }
+[data-mesa="azul"] { --pano: #21558a; --pano-borde: #0d2747; --ventana: #102c4d; }
+[data-mesa="bordo"] { --pano: #86232f; --pano-borde: #430e17; --ventana: #48121b; }
+[data-mesa="madera"] { --ventana: #341509; }
+[data-mesa="papel"] { --ventana: #26303f; }
+[data-lapicera="azul"] { --tinta: #1d3fb3; }
+[data-lapicera="negra"] { --tinta: #22222a; }
+
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body {
@@ -46,6 +55,51 @@ body {
   background: linear-gradient(#55504f, #262324);
   font-size: clamp(1rem, 4.6vw, 1.35rem); font-variant-numeric: lining-nums tabular-nums;
 }
+
+/* Felt: a wooden rail around the board, clear of the phone's notch and corners */
+:root:not([data-mesa="madera"]) body { background: linear-gradient(100deg, #5a2a14, #7d3f20 30%, #4a2110 65%, #6d3519); }
+:root:not([data-mesa="madera"]) #mesa {
+  --baranda: 8px;
+  position: absolute; height: auto;
+  inset: max(var(--baranda), env(safe-area-inset-top)) max(var(--baranda), env(safe-area-inset-right))
+         max(var(--baranda), env(safe-area-inset-bottom)) max(var(--baranda), env(safe-area-inset-left));
+  padding: 10px 7px 0;
+  border-radius: 20px; overflow: hidden;
+  background: url("../img/pano.svg") 0 0 / 256px, radial-gradient(ellipse at 50% 42%, var(--pano), var(--pano-borde) 85%);
+  box-shadow: 0 0 0 2px #140603, 0 0 0 3px rgb(224 180 92 / .5), inset 0 0 18px 4px rgb(0 0 0 / .55);
+}
+:root:not([data-mesa="madera"]) .pie { padding-bottom: 0; }
+
+/* Paper: a squared notebook sheet on a desk, with everything written in ink */
+:root[data-mesa="papel"] {
+  --mano: "Bradley Hand", Noteworthy, "Segoe Print", "Comic Neue", cursive;
+}
+:root[data-mesa="papel"] #mesa {
+  border-radius: 4px;
+  background: linear-gradient(rgb(70 120 180 / .24) 1px, transparent 1px) 0 0 / 20px 20px,
+              linear-gradient(90deg, rgb(70 120 180 / .24) 1px, transparent 1px) 0 0 / 20px 20px,
+              radial-gradient(ellipse at 45% 40%, #fdfaf0 40%, #f1ead8);
+  box-shadow: 0 3px 10px rgb(0 0 0 / .6);
+}
+[data-mesa="papel"] .chapa { filter: none; }
+[data-mesa="papel"] :is(.nombre, .puntaje, .meta) { background: none; color: var(--tinta); font-family: var(--mano); }
+[data-mesa="papel"] .nombre { padding-bottom: 2px; font-size: clamp(1.2rem, 6.4vw, 1.9rem); }
+[data-mesa="papel"] .puntaje { padding-top: 2px; border: 0; }
+[data-mesa="papel"] .chapa { border-bottom: 3px solid var(--tinta); border-radius: 0 0 60% 8% / 0 0 6px 3px; }
+[data-mesa="papel"] .meta {
+  border: 2.5px solid var(--tinta); border-radius: 48% 52% 46% 54% / 55% 47% 53% 45%; outline: 0; rotate: -4deg;
+}
+[data-mesa="papel"] .soga { width: 3px; margin: 8px 0; border-radius: 3px; rotate: .4deg; background: var(--tinta); }
+[data-mesa="papel"] .raya { color: var(--tinta); font-family: var(--mano); font-size: .95rem; text-shadow: none; }
+[data-mesa="papel"] .raya::before, [data-mesa="papel"] .raya::after { background: var(--tinta); box-shadow: none; }
+[data-mesa="papel"] .lado.destino { background: rgb(255 205 60 / .28); }
+[data-mesa="papel"] #mesa :focus-visible { outline-color: #d85f00; }
+:root:not([data-mesa="papel"]) .lapiceras { display: none; }
+.trazo { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; opacity: .9; }
+.sumo .trazo.ultimo { animation: trazar .25s ease-out; }
+@keyframes trazar { from { stroke-dashoffset: 1; } }
+.fantasma .pluma { width: 150px; height: 150px; margin: -145px 0 0 -5px; rotate: none; }
+.fantasma .tachado { width: 74px; height: 74px; margin: -66px 0 0 -37px; rotate: none; }
 
 /* Matches: --g is the side of one group of five, sized so a full game always fits */
 .cuenta {
@@ -113,11 +167,12 @@ body {
 /* Dialogs */
 dialog {
   margin: auto; width: min(88vw, 340px); max-height: 92vh; overflow: auto; padding: 22px;
-  border: 2px solid var(--oro); border-radius: 14px; background: #341509; color: var(--crema);
+  border: 2px solid var(--oro); border-radius: 14px; background: var(--ventana); color: var(--crema);
   box-shadow: 0 16px 50px #000a;
 }
 dialog::backdrop { background: rgb(12 4 1 / .72); }
 dialog form { display: grid; gap: 14px; }
+dialog h2:focus { outline: 0; }
 dialog h2 { font-size: 1.6rem; font-weight: 900; text-align: center; overflow-wrap: anywhere; }
 dialog p { text-align: center; }
 #victoria-titulo { font-size: 2rem; color: #ffb45c; }
@@ -134,11 +189,28 @@ legend { padding: 0 0 6px; }
 .opcion input:checked + span { background: var(--naranja); color: #2b0f02; }
 .opcion input:focus-visible + span { outline: 3px solid var(--crema); outline-offset: 2px; }
 
+fieldset.mesas { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.muestra { position: relative; justify-items: center; font-size: .75rem; }
+.muestra input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.circulo {
+  width: 40px; height: 40px; border-radius: 50%; border: 2px solid #140603;
+  background: url("../img/pano.svg"), radial-gradient(var(--pano), var(--pano-borde));
+}
+.muestra[data-mesa="madera"] .circulo { background: url("../img/madera.svg") -34px 0 / 240px 480px; }
+.muestra[data-mesa="papel"] .circulo {
+  background: linear-gradient(rgb(70 120 180 / .4) 1px, transparent 1px) 0 0 / 8px 8px,
+              linear-gradient(90deg, rgb(70 120 180 / .4) 1px, transparent 1px) 0 0 / 8px 8px, #faf6ea;
+}
+.muestra input:checked + .circulo { outline: 3px solid #ff9a35; outline-offset: 2px; }
+.muestra input:focus-visible + .circulo { outline: 3px solid var(--crema); outline-offset: 2px; }
+
 /* Phone on its side: groups run across instead of down */
 @media (orientation: landscape) {
   .chapa { grid-template-columns: 1fr 1fr; }
   .nombre { border-radius: 6px 0 0 6px; font-size: 1.1rem; }
   .puntaje { border-radius: 0 6px 6px 0; border-top: 0; font-size: 1.1rem; }
+  [data-mesa="papel"] .chapa { align-items: center; }
+  [data-mesa="papel"] :is(.nombre, .puntaje) { padding: 2px 4px; }
   .meta { padding: 6px 0; }
   .lado { gap: 8px; }
   .cuenta > * { --g: min((100cqw - 20px) / 3, (100cqh - 28px) / 2); }

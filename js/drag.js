@@ -1,9 +1,9 @@
 // Pointer-based dragging, because HTML drag and drop does not work reliably on touch.
-// It knows nothing about scoring: it reports taps and where matches come from and go.
+// It knows nothing about scoring: it reports taps and where points come from and go.
 
 const THRESHOLD = 12;
 
-export function enableDrag(board, { onTap, onPileTap, onDrop }) {
+export function enableDrag(board, { ghost, onTap, onPileTap, onDrop }) {
   let gesture = null;
 
   const sideAt = (x, y) => {
@@ -23,7 +23,7 @@ export function enableDrag(board, { onTap, onPileTap, onDrop }) {
     if (from === null) return;
     gesture.ghost = document.createElement('div');
     gesture.ghost.className = 'fantasma';
-    gesture.ghost.innerHTML = '<svg viewBox="-10 -46 20 92"><use href="#fosforo"/></svg>';
+    gesture.ghost.innerHTML = ghost(from);
     document.body.append(gesture.ghost);
     if (from !== 'pila') {
       board.classList.add('quitando');
