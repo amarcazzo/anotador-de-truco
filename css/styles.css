@@ -181,6 +181,10 @@ dialog {
   box-shadow: 0 16px 50px #000a;
 }
 dialog::backdrop { background: rgb(12 4 1 / .72); }
+/* The win window's backdrop is the fireworks canvas right after it, so they are not dimmed */
+#victoria::backdrop { background: none; }
+.fuegos { display: none; position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; background: rgb(12 4 1 / .72); }
+#victoria[open] + .fuegos { display: block; }
 dialog form { display: grid; gap: 14px; }
 dialog h2:focus { outline: 0; }
 dialog h2 { font-size: 1.6rem; font-weight: 900; text-align: center; overflow-wrap: anywhere; }

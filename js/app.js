@@ -1,6 +1,7 @@
 import { createGame, addPoint, removePoint, movePoint, undo, rename, restore, winMessage } from './score.js';
 import { drawPile, ghost, render } from './board.js';
 import { enableDrag } from './drag.js';
+import { startFireworks, stopFireworks } from './fireworks.js';
 import { beans, counter, pen, piece, theme } from './theme.js';
 
 const KEY = 'anotador-de-truco';
@@ -42,10 +43,12 @@ function showWin(side) {
   setTimeout(() => buttons.forEach((b) => { b.disabled = false; }), WIN_GUARD_MS);
   dialog.returnValue = '';
   dialog.showModal();
+  startFireworks($('.fuegos'));
 }
 
 $('#victoria').addEventListener('cancel', (event) => event.preventDefault());
 $('#victoria').addEventListener('close', ({ target }) => {
+  stopFireworks();
   // Anything other than "Revancha" goes back, so a finished game is never left stuck.
   update(target.returnValue === 'revancha' ? createGame(state) : undo(state));
 });
