@@ -107,7 +107,7 @@ $('#nueva').addEventListener('click', async () => {
 
 /* Board */
 
-const PIECE_NAMES = { fosforos: 'un fósforo', porotos: 'un poroto', trazos: 'la lapicera' };
+const PIECE_NAMES = { fosforos: 'un fósforo', porotos: 'un poroto', fernet: 'un fernet', trazos: 'la lapicera' };
 
 let noticeTimer;
 function notice(text) {

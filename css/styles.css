@@ -96,10 +96,12 @@ body {
 [data-mesa="papel"] #mesa :focus-visible { outline-color: #d85f00; }
 :root:not([data-mesa="papel"]) .lapiceras,
 :root[data-mesa="papel"] :is(.tantos, .porotos),
-:root[data-tantos="fosforos"] .porotos { display: none; }
+:root:not([data-tantos="porotos"]) .porotos { display: none; }
+fieldset.tantos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .trazo { fill: none; stroke: var(--tinta); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; opacity: .9; }
 .fantasma .pluma { width: 150px; height: 150px; margin: -145px 0 0 -5px; rotate: none; }
 .fantasma .poroto { width: 68px; height: 53px; margin: -52px 0 0 -34px; rotate: none; }
+.fantasma .vaso { width: 54px; height: 72px; margin: -66px 0 0 -27px; rotate: none; }
 .fantasma .tachado { width: 74px; height: 74px; margin: -66px 0 0 -37px; rotate: none; }
 
 /* Matches: --g is the side of one group of five, sized so a full game always fits */

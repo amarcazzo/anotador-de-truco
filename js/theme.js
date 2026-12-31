@@ -5,7 +5,7 @@ export const THEMES = ['verde', 'azul', 'bordo', 'madera', 'papel'];
 export const DEFAULT_THEME = 'verde';
 export const PENS = ['azul', 'negra'];
 export const DEFAULT_PEN = 'azul';
-export const COUNTERS = ['porotos', 'fosforos'];
+export const COUNTERS = ['porotos', 'fosforos', 'fernet'];
 export const BEANS = ['blanco', 'negro', 'colorado', 'overo'];
 export const DEFAULT_BEANS = ['blanco', 'negro']; // Nosotros, Ellos
 

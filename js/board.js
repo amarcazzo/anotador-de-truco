@@ -24,15 +24,21 @@ const TILTS = [-1.5, 1, 2, -2.5, 0.5, -1];
 const BEAN_PLACES = [[25, 25], [75, 25], [75, 75], [25, 75], [50, 50]];
 const TURNS = [-14, 17, -8, 11, 4, 20, -17, 6, -4, 13, -21, 9, 15, -11, 2];
 
+// Glasses stand in two rows, three and two.
+const GLASS_PLACES = [[17, 25], [50, 25], [83, 25], [33.5, 76], [66.5, 76]];
+
 const use = (id, place, cls = '') => `<use href="#${id}" transform="${place}" class="${cls}"/>`;
 const stroke = (path, cls = '') => `<path d="${path}" pathLength="1" class="trazo ${cls}"/>`;
 const bean = (side, x, y, turn, scale, cls) =>
   use(`poroto-${beans[side].get()}`, `translate(${x} ${y}) rotate(${turn}) scale(${scale})`, cls);
 
+const glass = (x, y, scale, cls) => use('viajero', `translate(${x} ${y}) scale(${scale})`, cls);
+
 // One counter: number i (0 to 4) of a group.
 const DRAW = {
   fosforos: (i, cls) => use('fosforo', PLACES[i], cls),
   trazos: (i, cls) => stroke(STROKES[i], cls),
+  fernet: (i, cls) => glass(...GLASS_PLACES[i], 1.08, cls),
   porotos: (i, cls, index, side) =>
     bean(side, ...BEAN_PLACES[i], TURNS[(i * 4 + index + side * 7) % TURNS.length], 1.36, cls),
 };
@@ -72,6 +78,8 @@ export function ghost(from, over) {
         : `<svg class="tachado" viewBox="0 0 100 100">${stroke(STROKES[4])}</svg>`;
     case 'porotos':
       return `<svg class="poroto" viewBox="-18 -14 36 28">${bean(over ?? (fromPile ? 0 : from), 0, 0, -10, 1)}</svg>`;
+    case 'fernet':
+      return '<svg class="vaso" viewBox="-18 -24 36 48"><use href="#viajero"/></svg>';
     default:
       return '<svg viewBox="-10 -46 20 92"><use href="#fosforo"/></svg>';
   }
@@ -82,9 +90,12 @@ const HEAP = [
   [33, 37, 10], [51, 38, -30], [69, 37, 20], [87, 37, -15],
 ];
 
+const TRAY = [[33, 28], [60, 25], [87, 28], [20, 45], [47, 46], [74, 46], [101, 45]];
+
 const PILE = {
   trazos: () => '<use href="#lapicera" transform="translate(16 74) rotate(56) scale(.72)"/>',
   porotos: () => HEAP.map(([x, y, turn], i) => bean(i % 2, x, y, turn, 0.86)).join('') + '<use href="#cuenco"/>',
+  fernet: () => '<use href="#bandeja"/>' + TRAY.map(([x, y]) => glass(x, y, 0.85)).join(''),
   fosforos: () => [-52, -40, -27, -14, 0, 13, 26, 39, 51]
     .map((x, i) => use('fosforo', `translate(${60 + x * 0.82} ${56 + (i % 3) * 5}) rotate(${x * 0.2})`))
     .join(''),

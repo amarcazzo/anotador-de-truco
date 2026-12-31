@@ -34,10 +34,10 @@ test('pens are blue by default, styled and offered in the menu', () => {
 const offeredIn = (html, name) =>
   [...html.matchAll(new RegExp(`name="${name}" value="(\\w+)"`, 'g'))].map((m) => m[1]);
 
-test('beans are the default counter, and matches stay available', () => {
-  assert.deepEqual(COUNTERS, ['porotos', 'fosforos']);
+test('beans are the default counter, and matches and fernet are available', () => {
+  assert.deepEqual(COUNTERS, ['porotos', 'fosforos', 'fernet']);
   for (const raw of [null, '', 'fichas']) assert.equal(validCounter(raw), 'porotos');
-  assert.equal(validCounter('fosforos'), 'fosforos');
+  for (const kind of ['fosforos', 'fernet']) assert.equal(validCounter(kind), kind);
   assert.deepEqual(offeredIn(read('index.html'), 'tantos'), COUNTERS);
 });
 
