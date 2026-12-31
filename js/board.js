@@ -51,10 +51,15 @@ function block(points, isLast, side, first = 0) {
   return `<div class="tanda">${html}</div>`;
 }
 
+// The pay-per-view ticket hangs between both sides: on the Buenas line, or halfway down a game to 15.
+// Only the first side draws it.
+const ticket = (side) =>
+  side === 0 ? '<svg class="entrada" aria-hidden="true"><use href="#entrada"/></svg>' : '';
+
 export function tally(points, target, side) {
-  if (target !== 30) return block(points, true, side);
+  if (target !== 30) return block(points, true, side) + ticket(side);
   const malas = Math.min(points, MALAS);
-  return `${block(malas, points <= MALAS, side)}<div class="raya"><span>Buenas</span></div>${block(points - malas, true, side, 3)}`;
+  return `${block(malas, points <= MALAS, side)}<div class="raya"><span>Buenas</span>${ticket(side)}</div>${block(points - malas, true, side, 3)}`;
 }
 
 // What follows the finger. A bean takes the color of the side it is over.

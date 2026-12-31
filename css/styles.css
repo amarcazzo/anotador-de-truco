@@ -89,7 +89,7 @@ body {
 [data-mesa="papel"] .meta {
   border: 2.5px solid var(--tinta); border-radius: 48% 52% 46% 54% / 55% 47% 53% 45%; outline: 0; rotate: -4deg;
 }
-[data-mesa="papel"] .soga { width: 3px; margin: 8px 0; border-radius: 3px; rotate: .4deg; background: var(--tinta); }
+[data-mesa="papel"] .vara { width: 3px; margin: 8px 0; border-radius: 3px; rotate: .4deg; background: var(--tinta); }
 [data-mesa="papel"] .raya { color: var(--tinta); font-family: var(--mano); font-size: .95rem; text-shadow: none; }
 [data-mesa="papel"] .raya::before, [data-mesa="papel"] .raya::after { background: var(--tinta); box-shadow: none; }
 [data-mesa="papel"] .lado.destino { background: rgb(255 205 60 / .28); }
@@ -130,7 +130,18 @@ body {
   outline: 1px solid var(--oro); outline-offset: -6px;
   font-size: 1.6rem; font-weight: 900;
 }
-.soga { flex: 1; width: 40px; background: url("../img/soga.svg") center top / 40px 90px repeat-y; }
+.vara { flex: 1; width: 6px; background: linear-gradient(90deg, #e2b65a, #6b4312); }
+
+/* Pay-per-view ticket: centred on the rod, over the middle of whatever holds it */
+.entrada { display: block; aspect-ratio: 328 / 184; }
+.lado[data-side="0"] { position: relative; z-index: 1; }
+.cuenta, .raya { position: relative; }
+.cuenta .entrada {
+  position: absolute; top: 50%; left: calc(100% + 30px); translate: -50% -50%;
+  width: 92px; pointer-events: none;
+}
+[data-meta="15"] .cuenta .entrada { width: 78px; } /* bigger groups leave less room */
+#victoria .entrada { width: 190px; margin: -6px auto; }
 
 /* Bottom bar */
 .pie {
@@ -228,5 +239,6 @@ fieldset.porotos { grid-template-columns: minmax(0, 1fr); }
   [data-meta="15"] .cuenta > * { --g: min((100cqw - 44px) / 3, 100cqh); }
   .tanda { grid-auto-flow: column; grid-auto-columns: var(--g); grid-template: var(--g) / none; height: var(--g); width: calc(var(--g) * 3 + 40px); column-gap: 20px; }
   .pila { height: 72px; }
+  .cuenta .entrada { width: 78px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
