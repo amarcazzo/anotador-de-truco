@@ -8,7 +8,7 @@ const BURN_MS = 1100;
 const FADE_MS = 350;
 const TOTAL_MS = WAIT_MS + Math.max(...CATCH_MS) + BURN_MS + FADE_MS;
 const TOP = -36; // where the stick starts, under the head
-const CHARRED = 56; // of its 78 units; the end stays wood
+const LENGTH = 78; // of the stick, which burns whole
 
 const fires = new Map(); // "side-group" -> when it was lit
 let frame = 0;
@@ -16,9 +16,9 @@ let frame = 0;
 const clamp = (n) => Math.min(Math.max(n, 0), 1);
 
 export const burntMatch = (place, cls) => `<g transform="${place}" data-place="${place}" class="quemado ${cls}"><use href="#fosforo"/>
-  <rect class="carbon" x="-3" y="${TOP}" width="6" height="${CHARRED}" rx=".8" fill="url(#carbon)" stroke="#8b7b71" stroke-width=".6"/>
-  <rect class="brasa" x="-3" y="${TOP + CHARRED - 2}" width="6" height="4" fill="#8a3d12"/>
-  <path class="cabeza" d="M-.500-41.500c3-.500 4.500 2.500 4 6.500-.3 3.500-1.500 6-4 6s-4.200-2.500-4-6c.2-3.500 1.500-6.200 4-6.500z" fill="#17110f" stroke="#75675f" stroke-width=".8"/></g>`;
+  <rect class="carbon" x="-3" y="${TOP}" width="6" height="${LENGTH}" rx=".8" fill="url(#carbon)" stroke="#8b7b71" stroke-width=".6"/>
+  <rect class="brasa" x="-3" y="${TOP}" width="6" height="4" fill="#ff8a1f" opacity="0"/>
+  <path class="cabeza" d="M0-43c4 0 5.200 4.500 5 9-.2 4-1.600 7-5 7s-4.800-3-5-7c-.2-4.500 1-9 5-9z" fill="#17110f" stroke="#75675f" stroke-width=".8"/></g>`;
 
 // Flames always point up, wherever the match lies.
 function flame(x, y, size, time, seed) {
@@ -37,13 +37,12 @@ function paint(svg, elapsed) {
     const age = elapsed - WAIT_MS - CATCH_MS[i];
     const burnt = clamp(age / BURN_MS);
     const [, x, y, turn] = match.getAttribute('data-place').match(/translate\((\S+) (\S+)\) rotate\((\S+)\)/).map(Number);
-    const front = TOP + burnt * CHARRED;
-    match.querySelector('.carbon').setAttribute('height', burnt * CHARRED);
+    const front = TOP + burnt * LENGTH;
+    match.querySelector('.carbon').setAttribute('height', burnt * LENGTH);
     match.querySelector('.cabeza').setAttribute('opacity', clamp(burnt * 5));
     const ember = match.querySelector('.brasa');
     ember.setAttribute('y', front - 2);
-    ember.setAttribute('opacity', age > 0 ? 1 : 0);
-    ember.setAttribute('fill', burnt < 1 ? '#ff8a1f' : '#8a3d12');
+    ember.setAttribute('opacity', age > 0 && burnt < 1 ? 1 : 0);
     if (age <= 0) return;
     const size = clamp(age / 120) * (1 - clamp((age - BURN_MS) / FADE_MS));
     const angle = (turn * Math.PI) / 180;
