@@ -2,7 +2,7 @@ import { createGame, addPoint, removePoint, movePoint, undo, rename, restore, wi
 import { drawPile, ghost, render } from './board.js';
 import { enableDrag } from './drag.js';
 import { startFireworks, stopFireworks } from './fireworks.js';
-import { beans, counter, pen, piece, theme } from './theme.js';
+import { beans, counter, pen, piece, theme, wood } from './theme.js';
 
 const KEY = 'anotador-de-truco';
 const WIN_GUARD_MS = 700;
@@ -16,7 +16,7 @@ const storage = {
 
 // Menu options that only change how the game looks, by the name of their inputs.
 const looks = {
-  mesa: theme, tantos: counter, 'porotos-0': beans[0], 'porotos-1': beans[1], lapicera: pen,
+  mesa: theme, madera: wood, tantos: counter, 'porotos-0': beans[0], 'porotos-1': beans[1], lapicera: pen,
 };
 Object.values(looks).forEach((look) => look.load());
 

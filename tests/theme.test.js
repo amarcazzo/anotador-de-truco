@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { THEMES, DEFAULT_THEME, validTheme, PENS, validPen, COUNTERS, validCounter, BEANS, validBean } from '../js/theme.js';
+import { THEMES, DEFAULT_THEME, validTheme, PENS, validPen, WOODS, validWood, COUNTERS, validCounter, BEANS, validBean } from '../js/theme.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -33,6 +33,16 @@ test('pens are blue by default, styled and offered in the menu', () => {
 
 const offeredIn = (html, name) =>
   [...html.matchAll(new RegExp(`name="${name}" value="(\\w+)"`, 'g'))].map((m) => m[1]);
+
+test('oak is the default wood, and every wood is styled and offered in the menu', () => {
+  assert.deepEqual(WOODS, ['roble', 'cedro', 'clasica']);
+  for (const raw of [null, '', 'pino']) assert.equal(validWood(raw), 'roble');
+  assert.deepEqual(offeredIn(read('index.html'), 'madera'), WOODS);
+  for (const wood of WOODS) {
+    assert.equal(validWood(wood), wood);
+    assert.ok(read('css/styles.css').includes(`img/madera-${wood}.svg`), wood);
+  }
+});
 
 test('beans are the default counter, and matches and fernet are available', () => {
   assert.deepEqual(COUNTERS, ['porotos', 'fosforos', 'fernet']);

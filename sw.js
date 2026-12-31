@@ -1,5 +1,5 @@
 // Raise VERSION on every release: it is what makes installed phones download the new files.
-const VERSION = 'truco-v9';
+const VERSION = 'truco-v10';
 const FILES = [
   './',
   'manifest.webmanifest',
@@ -11,7 +11,9 @@ const FILES = [
   'js/fireworks.js',
   'js/score.js',
   'js/theme.js',
-  'img/madera.svg',
+  'img/madera-cedro.svg',
+  'img/madera-clasica.svg',
+  'img/madera-roble.svg',
   'img/pano.svg',
   'icons/icon.svg',
   'icons/icon-180.png',
