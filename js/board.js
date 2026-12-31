@@ -1,5 +1,6 @@
 import { label, winner, MALAS } from './score.js';
 import { beans, piece } from './theme.js';
+import { burntMatch, ignite, paintFires } from './burn.js';
 
 // Where each match of a group of five sits, in a 100x100 box: a square, then the diagonal.
 const PLACES = [
@@ -45,10 +46,14 @@ const DRAW = {
 
 function group(count, isNewest, index, side) {
   const kind = piece();
-  const pieces = Array.from({ length: count }, (_, i) =>
-    DRAW[kind](i, isNewest && i === count - 1 ? 'ultimo' : '', index, side));
+  const isBurnt = kind === 'fosforos' && count === 5;
+  const pieces = Array.from({ length: count }, (_, i) => {
+    const cls = isNewest && i === count - 1 ? 'ultimo' : '';
+    return isBurnt ? burntMatch(PLACES[i], cls) : DRAW[kind](i, cls, index, side);
+  });
   const tilt = kind === 'trazos' ? ` transform="rotate(${TILTS[index % TILTS.length]} 50 50)"` : '';
-  return `<svg class="grupo" viewBox="0 0 100 100" aria-hidden="true"><g${tilt}>${pieces.join('')}</g></svg>`;
+  const fire = isBurnt ? '<g class="llamas"></g>' : '';
+  return `<svg class="grupo" data-grupo="${side}-${index}" viewBox="0 0 100 100" aria-hidden="true"><g${tilt}>${pieces.join('')}</g>${fire}</svg>`;
 }
 
 function block(points, isLast, side, first = 0) {
@@ -135,10 +140,14 @@ export function render(state) {
     el.querySelector('.nombre').textContent = state.names[side];
     el.querySelector('.puntaje').textContent = score;
     el.querySelector('.cuenta').innerHTML = tally(points, state.target, side);
-    if (drawn && points > drawn[side]) land(el.querySelector('.ultimo'));
+    if (drawn && points > drawn[side]) {
+      land(el.querySelector('.ultimo'));
+      if (piece() === 'fosforos' && points % 5 === 0) ignite(`${side}-${points / 5 - 1}`);
+    }
     el.setAttribute('aria-label', `${state.names[side]}, ${score}. Sumar un punto`);
   });
   drawn = state.points;
+  paintFires(); // at once, so a fire never flashes its last frame
   document.querySelector('#deshacer').disabled = state.history.length === 0;
   return winner(state);
 }
