@@ -7,7 +7,8 @@ export function enableDrag(board, { ghost, onTap, onPileTap, onDrop }) {
   let gesture = null;
 
   const sideAt = (x, y) => {
-    const el = document.elementFromPoint(x, y)?.closest('.lado');
+    // The ticket hangs over both sides: what counts is the side under it.
+    const el = document.elementsFromPoint(x, y).find((hit) => !hit.closest('.entrada'))?.closest('.lado');
     return el ? Number(el.dataset.side) : null;
   };
 

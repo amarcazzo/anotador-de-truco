@@ -8,7 +8,7 @@ const cached = [...sw.match(/FILES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].m
 
 test('every app file is in the offline list', () => {
   const expected = ['./', 'manifest.webmanifest'];
-  for (const dir of ['css', 'js', 'img', 'icons']) {
+  for (const dir of ['css', 'js', 'img', 'icons', 'audio']) {
     for (const file of readdirSync(new URL(dir, root))) {
       if (!file.startsWith('.')) expected.push(`${dir}/${file}`);
     }

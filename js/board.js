@@ -65,7 +65,7 @@ function block(points, isLast, side, first = 0) {
 // The pay-per-view ticket hangs between both sides: on the Buenas line, or halfway down a game to 15.
 // Only the first side draws it.
 const ticket = (side) =>
-  side === 0 ? '<svg class="entrada" aria-hidden="true"><use href="#entrada"/></svg>' : '';
+  side === 0 ? '<button type="button" class="entrada" aria-label="Pay-per-view"><svg aria-hidden="true"><use href="#entrada"/></svg></button>' : '';
 
 export function tally(points, target, side) {
   if (target !== 30) return block(points, true, side) + ticket(side);

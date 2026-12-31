@@ -2,6 +2,7 @@ import { createGame, addPoint, removePoint, movePoint, undo, rename, restore, wi
 import { drawPile, ghost, render } from './board.js';
 import { enableDrag } from './drag.js';
 import { startFireworks, stopFireworks } from './fireworks.js';
+import { loadVoice, playVoice } from './sound.js';
 import { beans, counter, pen, piece, theme, wood } from './theme.js';
 
 const KEY = 'anotador-de-truco';
@@ -132,13 +133,20 @@ enableDrag($('#mesa'), {
 
 document.querySelectorAll('.lado').forEach((el, side) => {
   el.addEventListener('keydown', (event) => {
-    if (event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
+    if (event.target !== el || event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
     update(addPoint(state, side));
   });
 });
 
 $('#deshacer').addEventListener('click', () => update(undo(state)));
+
+/* The pay-per-view ticket, on the board and in the win window */
+
+loadVoice();
+document.addEventListener('click', (event) => {
+  if (event.target.closest('.entrada')) playVoice();
+});
 
 /* Keep the screen on. Browsers drop the lock when the app is hidden. */
 

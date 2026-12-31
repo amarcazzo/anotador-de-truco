@@ -151,12 +151,15 @@ fieldset.tantos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .vara { flex: 1; width: 6px; background: linear-gradient(90deg, #e2b65a, #6b4312); }
 
 /* Pay-per-view ticket: centred on the rod, over the middle of whatever holds it */
-.entrada { display: block; aspect-ratio: 328 / 184; }
+.entrada { display: block; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.entrada svg { display: block; width: 100%; aspect-ratio: 328 / 184; }
+.entrada:active svg { scale: 1.08; }
+.entrada:focus-visible { outline: 3px solid var(--crema); border-radius: 8px; }
 .lado[data-side="0"] { position: relative; z-index: 1; }
 .cuenta, .raya { position: relative; }
 .cuenta .entrada {
   position: absolute; top: 50%; left: calc(100% + 30px); translate: -50% -50%;
-  width: 92px; pointer-events: none;
+  width: 92px;
 }
 [data-meta="15"] .cuenta .entrada { width: 78px; } /* bigger groups leave less room */
 #victoria .entrada { width: 190px; margin: -6px auto; }
